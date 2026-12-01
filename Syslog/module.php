@@ -78,7 +78,10 @@ class Syslog extends IPSModule
         parent::MessageSink($tstamp, $senderID, $message, $data);
 
         if ($message == IPS_KERNELMESSAGE && $data[0] == KR_READY) {
-            $this->SetUpdateInterval();
+            // ApplyChanges() lief bereits beim Start; Timer nur bei gültiger, aktiver Instanz
+            if ($this->GetStatus() == IS_ACTIVE) {
+                $this->SetUpdateInterval();
+            }
         }
     }
 
@@ -449,17 +452,20 @@ class Syslog extends IPSModule
 
         $this->SendDebug(__FUNCTION__, 'start cycle with TimeStamp=' . $TimeStamp, 0);
 
-        $memory_limit = ini_get('memory_limit');
-        if (preg_match('/^(\d+)(.)$/', $memory_limit, $matches)) {
-            if ($matches[2] == 'M') {
-                $memory_limit = $matches[1] * 1024 * 1024; // nnnM -> nnn MB
-            } elseif ($matches[2] == 'K') {
-                $memory_limit = $matches[1] * 1024; // nnnK -> nnn KB
-            }
+        // memory_limit in Bytes; 0 = unbegrenzt (-1)
+        $memory_limit = 0;
+        if (preg_match('/^(\d+)([KMG]?)$/i', trim((string) ini_get('memory_limit')), $matches) === 1) {
+            $mult = [
+                ''  => 1,
+                'K' => 1024,
+                'M' => 1024 * 1024,
+                'G' => 1024 * 1024 * 1024,
+            ];
+            $memory_limit = (int) $matches[1] * $mult[strtoupper($matches[2])];
         }
 
         $sdata = @IPS_GetSnapshotChanges($TimeStamp);
-        if ($sdata != '') {
+        if ($sdata != '' && $memory_limit > 0) {
             $slen = strlen($sdata);
             if ($slen > ($memory_limit / 2)) {
                 $this->SendDebug(__FUNCTION__, 'snapshot (#' . $TimeStamp . ') is too large (len=' . $slen . ') - reset', 0);
@@ -481,9 +487,9 @@ class Syslog extends IPSModule
                 return;
             }
         }
-        $snapshot = json_decode($sdata, true);
-        if ($snapshot == '') {
-            $txt = strlen($sdata) > 7000 ? substr($sdata, 0, 7000) . '...' : $r;
+        $snapshot = @json_decode($sdata, true);
+        if (is_array($snapshot) == false) {
+            $txt = strlen($sdata) > 7000 ? substr($sdata, 0, 7000) . '...' : $sdata;
             $this->SendDebug(__FUNCTION__, 'unable to decode json-data, error=' . json_last_error() . ', len=' . strlen($sdata) . ', data=' . $txt . '...', 0);
             $this->LogMessage('unable to decode json-data, error=' . json_last_error() . ', length of data=' . strlen($sdata), KL_NOTIFY);
             $this->MaintainStatus(self::$IS_BADDATA);
@@ -632,7 +638,7 @@ class Syslog extends IPSModule
         }
         $_severity = $this->decode_severity($severity);
         if ($_severity == -1) {
-            echo 'unsupported severity "' . $default_severity . '"';
+            echo 'unsupported severity "' . $severity . '"';
             return -1;
         }
         if ($facility == null || $facility == '') {
@@ -640,7 +646,7 @@ class Syslog extends IPSModule
         }
         $_facility = $this->decode_facility($facility);
         if ($_facility == -1) {
-            echo 'unsupported facility "' . $default_facility . '"';
+            echo 'unsupported facility "' . $facility . '"';
 
             return -1;
         }
@@ -656,20 +662,15 @@ class Syslog extends IPSModule
         $sdata = '-';
 
         if ($syslog_format == self::$SYSLOG_FORMAT_BSD) {
+            // RFC3164: "<pri>Mmm dd hh:mm:ss host tag: msg", Tag ist im Monat mit Leerzeichen aufgefüllt
+            $now = time();
+            $bsd_timestamp = date('M', $now) . ' ' . sprintf('%2d', (int) date('j', $now)) . ' ' . date('H:i:s', $now);
             $syslog_message = '<' . $pri . '>'
-            . '1'
-            . ' '
-            . $timestamp
+            . $bsd_timestamp
             . ' '
             . $host
             . ' '
             . $program
-            . ' '
-            . $procid
-            . ' '
-            . $msgid
-            . ' '
-            . $sdata
             . ': '
             . $msg;
         }
@@ -698,17 +699,17 @@ class Syslog extends IPSModule
         $this->SendDebug(__FUNCTION__, 'server=' . $server . ', port=' . $port . ', message="' . $syslog_message . '"', 0);
 
         $sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
-        if (!$sock) {
+        if ($sock === false) {
             echo 'unable to create socket(' . $server . ':' . $port . ')';
             return -1;
         }
         $l = strlen($syslog_message);
-        $n = socket_sendto($sock, $syslog_message, $l, 0, $server, (int) $port);
-        if ($n != $l) {
-            echo 'unable to set messages "' . $syslog_message . '" to socket(' . $server . ':' . $port . ')';
+        $n = @socket_sendto($sock, $syslog_message, $l, 0, $server, (int) $port);
+        socket_close($sock);
+        if ($n !== $l) {
+            echo 'unable to send message "' . $syslog_message . '" to socket(' . $server . ':' . $port . ')';
             return -1;
         }
-        socket_close($sock);
     }
 
     public function Error(string $msg)

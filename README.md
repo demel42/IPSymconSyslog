@@ -1,6 +1,6 @@
 # IPSymconSyslog
 
-[![IPS-Version](https://img.shields.io/badge/Symcon_Version-6.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
+[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 ![Code](https://img.shields.io/badge/Code-PHP-blue.svg)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -25,7 +25,7 @@ b) die automatische, zyklische Übertragung der IPS-Logmeldungen an der Syslog-S
 
 ## 2. Voraussetzungen
 
- - IP-Symcon ab Version 5.x<br>
+ - IP-Symcon ab Version 8.0<br>
    Version 4.4 mit Branch _ips_4.4_ (nur noch Fehlerkorrekturen)
  - Syslog-Server
    - Protokoll: IETF (RFC 5424)
@@ -86,6 +86,9 @@ Sendet die Nachricht _Message_ an der Syslog-Server mit der severity _info_; als
 | Server      | string  |              | Hostname / IP-Adresse des Syslog-Servers |
 | Port        | integer | 514          | Port, unter dem der Syslog-Server die Daten empfängt |
 
+_Darstellungen statt Variablenprofilen_ (ab Symcon 9.0): die Variablen mit Standardprofilen (`~UnixTimestamp`) erhalten statt des Variablenprofils eine passende Darstellung.
+Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden Instanzen weiterhin Variablenprofile. Eine eigene Darstellung bzw. ein eigenes Profil an einer Variable hat Vorrang. Unter Symcon < 9.0 ist die Einstellung nicht sichtbar.
+
 ### Variablen für das Senden von einzelnen Nachrichten
 
 | Eigenschaft | Typ     | Standardwert | Beschreibung |
@@ -121,6 +124,7 @@ Hinweis zu _Variablen für Zeitstempel_
 | :---------------- | :----------- |
 | Testnachricht     | Sendet eine Testnachricht |
 | Prüfe Nachrichten | führt eine sofortige Prüfung durch |
+| Experten-Bereich | Modul-Informationen, Ressourcenverbrauch |
 
 ## 6. Anhang
 

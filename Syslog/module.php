@@ -63,14 +63,26 @@ class Syslog extends IPSModule
 
         $this->RegisterPropertyInteger('syslog_format', self::$SYSLOG_FORMAT_IETF);
 
+        $this->RegisterPresentationProperty();
+
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
-
-        $this->InstallVarProfiles(false);
 
         $this->RegisterTimer('CheckMessages', 0, 'IPS_RequestAction(' . $this->InstanceID . ', "CheckMessages", "");');
 
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
+    }
+
+    public function Migrate($JSONData)
+    {
+        parent::Migrate($JSONData);
+
+        $data = $this->MigrateDecode($JSONData);
+        if ($data == false) {
+            return '';
+        }
+        $changed = $this->MigratePresentationProperty($data);
+        return $changed ? $this->MigrateEncode($data) : '';
     }
 
     public function MessageSink($tstamp, $senderID, $message, $data)
@@ -120,6 +132,11 @@ class Syslog extends IPSModule
     {
         parent::ApplyChanges();
 
+        // Variablenprofile nur ohne Darstellungen anlegen; vorhandene bleiben erhalten
+        if ($this->UsePresentation() == false) {
+            $this->InstallVarProfiles(false);
+        }
+
         $this->MaintainReferences();
 
         if ($this->CheckPrerequisites() != false) {
@@ -143,8 +160,8 @@ class Syslog extends IPSModule
         $vpos = 0;
 
         $with_tstamp_vars = $this->ReadPropertyBoolean('with_tstamp_vars');
-        $this->MaintainVariable('LastMessage', $this->Translate('Timestamp of last message'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $with_tstamp_vars);
-        $this->MaintainVariable('LastCycle', $this->Translate('Last cycle'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $with_tstamp_vars);
+        $this->CommonMaintainVariable('LastMessage', $this->Translate('Timestamp of last message'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $with_tstamp_vars);
+        $this->CommonMaintainVariable('LastCycle', $this->Translate('Last cycle'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $with_tstamp_vars);
 
         $module_disable = $this->ReadPropertyBoolean('module_disable');
         if ($module_disable) {
@@ -333,6 +350,8 @@ class Syslog extends IPSModule
             'caption' => 'Syslog format',
         ];
 
+        $formElements[] = $this->GetPresentationFormItem();
+
         return $formElements;
     }
 
@@ -343,7 +362,7 @@ class Syslog extends IPSModule
         if ($this->GetStatus() == self::$IS_UPDATEUNCOMPLETED) {
             $formActions[] = $this->GetCompleteUpdateFormAction();
 
-            $formActions[] = $this->GetInformationFormAction();
+            $formActions[] = $this->GetInformationFormItem();
             $formActions[] = $this->GetReferencesFormAction();
 
             return $formActions;
@@ -367,10 +386,10 @@ class Syslog extends IPSModule
             'expanded'  => false,
             'items'     => [
                 $this->GetInstallVarProfilesFormItem(),
+                $this->GetInformationFormItem(),
             ],
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;

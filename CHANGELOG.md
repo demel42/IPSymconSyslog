@@ -1,5 +1,15 @@
 # Versions-Historie
 
+- 2.22 @ 18.12.2026 15:11
+  - Neu: optional Darstellungen statt Variablenprofilen für die Variablen mit Standardprofilen (ab Symcon 9.0; Voreinstellung bei neuen Instanzen)
+  - Änderung: Konfigurationsformular: Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile
+  - Änderung: Mindestversion Symcon 8.0
+  - update submodule CommonStubs
+    - Neu: MaskSecrets() und Geheimnisse im Debug, GetOAuthState()
+    - Darstellungen statt Variablenprofilen
+    - Formular: Panel „Protokollierung und Debug“, Modul-Informationen als Dialog und auch im Debug
+    - bestehende Instanzen behalten beim Update die Variablenprofile (über `Migrate()`)
+
 - 2.21 @ 01.12.2026 17:21
   - Fix: Timer wurde nach Systemstart auch bei deaktivierter bzw. ungültig konfigurierter Instanz gestartet
   - Fix: bei "memory_limit" ohne Begrenzung (-1) oder in GB wurde jeder Snapshot als zu groß verworfen

@@ -4,9 +4,9 @@
 	"name": "Syslog-Client",
 	"url": "https://github.com/demel42/IPSymconSyslog",
 	"compatibility": {
-		"version": "8.0"
+		"version": "8.2"
 	},
-	"version": "2.22",
-	"build": 104,
-	"date": 1797603062
+	"version": "3.0",
+	"build": 105,
+	"date": 1797686268
 }

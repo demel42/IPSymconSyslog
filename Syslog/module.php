@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class Syslog extends IPSModule
+class Syslog extends IPSModuleStrict
 {
     use Syslog\StubsCommonLib;
     use SyslogLocalLib;
@@ -13,7 +13,7 @@ class Syslog extends IPSModule
     public static $SYSLOG_FORMAT_BSD = 1;
     public static $SYSLOG_FORMAT_IETF = 2;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -25,14 +25,14 @@ class Syslog extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
         $this->RegisterPropertyBoolean('module_disable', false);
 
         $this->RegisterPropertyString('server', '');
-        $this->RegisterPropertyInteger('port', '514');
+        $this->RegisterPropertyInteger('port', 514);
         $this->RegisterPropertyString('default_severity', 'info');
         if (defined('LOG_LOCAL0')) {
             $this->RegisterPropertyString('default_facility', 'local0');
@@ -41,7 +41,7 @@ class Syslog extends IPSModule
         }
         $this->RegisterPropertyString('default_program', 'ipsymcon');
 
-        $this->RegisterPropertyInteger('update_interval', '0');
+        $this->RegisterPropertyInteger('update_interval', 0);
 
         $msgtypes = [
             ['msgtype' => KL_MESSAGE, 'title' => 'MESSAGE', 'active' => true],
@@ -73,7 +73,7 @@ class Syslog extends IPSModule
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
     }
 
-    public function Migrate($JSONData)
+    public function Migrate(string $JSONData): string
     {
         parent::Migrate($JSONData);
 
@@ -85,7 +85,7 @@ class Syslog extends IPSModule
         return $changed ? $this->MigrateEncode($data) : '';
     }
 
-    public function MessageSink($tstamp, $senderID, $message, $data)
+    public function MessageSink(int $tstamp, int $senderID, int $message, array $data): void
     {
         parent::MessageSink($tstamp, $senderID, $message, $data);
 
@@ -128,7 +128,7 @@ class Syslog extends IPSModule
         return $r;
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -412,7 +412,7 @@ class Syslog extends IPSModule
         return $r;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->LocalRequestAction($ident, $value)) {
             return;
@@ -638,11 +638,11 @@ class Syslog extends IPSModule
         $this->SendDebug(__FUNCTION__, $this->PrintTimer('CheckMessages'), 0);
     }
 
-    public function Message(string $msg, ?string $severity = null, ?string $facility = null, ?string $program = null)
+    public function Message(string $msg, ?string $severity = null, ?string $facility = null, ?string $program = null): bool
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
-            return;
+            return false;
         }
 
         $server = $this->ReadPropertyString('server');
@@ -658,7 +658,7 @@ class Syslog extends IPSModule
         $_severity = $this->decode_severity($severity);
         if ($_severity == -1) {
             echo 'unsupported severity "' . $severity . '"';
-            return -1;
+            return false;
         }
         if ($facility == null || $facility == '') {
             $facility = $default_facility;
@@ -667,7 +667,7 @@ class Syslog extends IPSModule
         if ($_facility == -1) {
             echo 'unsupported facility "' . $facility . '"';
 
-            return -1;
+            return false;
         }
         if ($program == null || $program == '') {
             $program = $default_program;
@@ -720,33 +720,34 @@ class Syslog extends IPSModule
         $sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
         if ($sock === false) {
             echo 'unable to create socket(' . $server . ':' . $port . ')';
-            return -1;
+            return false;
         }
         $l = strlen($syslog_message);
         $n = @socket_sendto($sock, $syslog_message, $l, 0, $server, (int) $port);
         socket_close($sock);
         if ($n !== $l) {
             echo 'unable to send message "' . $syslog_message . '" to socket(' . $server . ':' . $port . ')';
-            return -1;
+            return false;
         }
+        return true;
     }
 
-    public function Error(string $msg)
+    public function Error(string $msg): void
     {
         $this->Message($msg, 'error', null, null);
     }
 
-    public function Warning(string $msg)
+    public function Warning(string $msg): void
     {
         $this->Message($msg, 'warn', null, null);
     }
 
-    public function Notice(string $msg)
+    public function Notice(string $msg): void
     {
         $this->Message($msg, 'notice', null, null);
     }
 
-    public function Info(string $msg)
+    public function Info(string $msg): void
     {
         $this->Message($msg, 'info', null, null);
     }

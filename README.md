@@ -1,6 +1,6 @@
 # IPSymconSyslog
 
-[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
+[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.2+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 ![Code](https://img.shields.io/badge/Code-PHP-blue.svg)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -25,11 +25,13 @@ b) die automatische, zyklische Übertragung der IPS-Logmeldungen an der Syslog-S
 
 ## 2. Voraussetzungen
 
- - IP-Symcon ab Version 8.0<br>
+ - Symcon ab Version 8.2<br>
    Version 4.4 mit Branch _ips_4.4_ (nur noch Fehlerkorrekturen)
  - Syslog-Server
    - Protokoll: IETF (RFC 5424)
    - Transportschicht: UDP
+
+Hinweis: Die Statusvariablen werden ausschließlich vom Modul beschrieben; ein `SetValue()` aus eigenen Skripten auf diese Variablen ist nicht möglich (ab Version 3.0).
 
 ## 3. Installation
 
@@ -59,7 +61,7 @@ In dem Konfigurationsdialog den Syslog-Server eintragen (Name oder IP-Adresse si
 
 `Syslog_Message(integer $InstanzID, string $Message, string Severity, string $Facility, string $Program)`
 
-Sendet die Nachricht _Message_ an der Syslog-Server. Die Optionen _Severity-, _Facility_ und _Program_ können leer bleiben, dann werden die Standardwerte aus der Konfiguration verwendet.
+Sendet die Nachricht _Message_ an der Syslog-Server. Die Optionen _Severity-, _Facility_ und _Program_ können leer bleiben, dann werden die Standardwerte aus der Konfiguration verwendet. Liefert _true_ bei Erfolg, sonst _false_.
 
 `Syslog_Error(integer $InstanzID, string $Message)`
 

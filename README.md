@@ -120,13 +120,14 @@ Hinweis zu _Ausschluss-Filter_
 Hinweis zu _Variablen für Zeitstempel_
 - Wenn man die Änderung von Variablen nicht ausschliessst (_VariablenManager_), erzeugt man sich ein zusätzliches Nachrichten-Aufkommen, wenn die Variablen benutzt werden.
 
+Im Panel _Protokollierung und Debug_ stehen die Schaltflächen _Modul-Informationen_ und _Ressourcenverbrauch_.
+
 ### Schaltflächen
 
 | Bezeichnung       | Beschreibung |
 | :---------------- | :----------- |
 | Testnachricht     | Sendet eine Testnachricht |
 | Prüfe Nachrichten | führt eine sofortige Prüfung durch |
-| Experten-Bereich | Modul-Informationen, Ressourcenverbrauch |
 
 ## 6. Anhang
 
